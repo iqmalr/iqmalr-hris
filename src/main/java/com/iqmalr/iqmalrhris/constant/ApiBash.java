@@ -25,6 +25,9 @@ public class ApiBash {
     public static final String EMPLOYEES="/api/v1/employees";
     public static final String TEAMS="/api/v1/teams";
     public static final String LOCATIONS="/api/v1/locations";
+    public static final String ATTENDANCES="/api/v1/attendances";
+    public static final String CHECK_IN="/check-in";
+    public static final String CHECK_OUT="/check-out";
     public static final String ME="/me";
     public static final String BY_ID="/{id}";
 

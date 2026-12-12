@@ -7,6 +7,13 @@ public class Constant {
     public static final String LOCATION_NOT_FOUND="Location not found";
     public static final String OFFICE_ADMIN_ONLY="Only an admin can manage office locations";
     public static final int DEFAULT_RADIUS_METERS=100;
+    public static final double MAX_ACCURACY_METERS=100;
+    public static final int DEFAULT_LIST_DAYS=30;
+    public static final String NO_PROFILE="Employee profile required";
+    public static final String ACCURACY_TOO_LOW="GPS accuracy is too low, try again with a better fix";
+    public static final String OUTSIDE_GEOFENCE="You are not within the radius of any office";
+    public static final String ALREADY_CHECKED_IN="You are already checked in";
+    public static final String NOT_CHECKED_IN="You are not checked in";
     public static final String TEAM_NOT_FOUND="Team not found";
     public static final String TEAM_ONLY_FOR_SALES="Only sales can belong to a team";
     public static final String NOT_A_MANAGER="Team manager must be an employee with the manager role";
