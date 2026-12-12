@@ -13,6 +13,14 @@ public class Constant {
     public static final String ACCURACY_TOO_LOW="GPS accuracy is too low, try again with a better fix";
     public static final String OUTSIDE_GEOFENCE="You are not within the radius of any office";
     public static final String ALREADY_CHECKED_IN="You are already checked in";
+    public static final String VISIT_NOT_FOUND="Visit not found";
+    public static final String NOT_A_CLIENT_LOCATION="Visits can only be planned at client locations";
+    public static final String VISIT_PAST_DATE="Visit cannot be planned in the past";
+    public static final String VISIT_NOT_TODAY="Visit is not planned for today";
+    public static final String VISIT_BAD_STATE="Visit is not in a state that allows this action";
+    public static final String NO_OPEN_ATTENDANCE="Check in to attendance before visiting";
+    public static final String VISIT_IN_PROGRESS_EXISTS="You already have a visit in progress";
+    public static final String OUTSIDE_VISIT_RADIUS="You are not within the radius of the client";
     public static final String NOT_CHECKED_IN="You are not checked in";
     public static final String TEAM_NOT_FOUND="Team not found";
     public static final String TEAM_ONLY_FOR_SALES="Only sales can belong to a team";
