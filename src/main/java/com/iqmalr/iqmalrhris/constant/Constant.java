@@ -1,7 +1,13 @@
 package com.iqmalr.iqmalrhris.constant;
 
 public class Constant {
-    public static final String USERNAME_DUPLICATE="USERNAME DUPLICATE";
+    public static final String EMPLOYEE_DUPLICATE="Username or employee code already used";
+    public static final String TEAM_DUPLICATE="Team name already used";
+    public static final String EMPLOYEE_NOT_FOUND="Employee not found";
+    public static final String TEAM_NOT_FOUND="Team not found";
+    public static final String TEAM_ONLY_FOR_SALES="Only sales can belong to a team";
+    public static final String NOT_A_MANAGER="Team manager must be an employee with the manager role";
+    public static final String MANAGER_HAS_TEAM="Cannot deactivate a manager who still manages a team";
     public static final String TENANT_DUPLICATE="Tenant code or admin username already used";
     public static final String INVALID_CREDENTIAL="Invalid credentials";
     public static final String LOGOUT_SUCCESS_MESSAGE = "You have been logged out successfully";
@@ -37,6 +43,6 @@ public class Constant {
     public static final String LOGIN_FAIL_KEY_PREFIX="login:fail:";
     public static final int LOGIN_MAX_FAILURES=5;
     public static final long LOGIN_WINDOW_SECONDS=60;
-    public static final String TENANT_CODE_REGEX="^[A-Z0-9]+(-[A-Z0-9]+)*$";
+    public static final String CODE_REGEX="^[A-Z0-9]+(-[A-Z0-9]+)*$";
     public static final int MAX_PAGE_SIZE=100;
 }

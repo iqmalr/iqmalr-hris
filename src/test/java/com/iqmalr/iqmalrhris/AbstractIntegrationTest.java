@@ -64,6 +64,7 @@ public abstract class AbstractIntegrationTest {
     protected MvcResult call(String method, String path, String token, Object body) throws Exception {
         MockHttpServletRequestBuilder b = switch (method) {
             case "POST" -> post(path);
+            case "PUT" -> put(path);
             case "PATCH" -> patch(path);
             default -> get(path);
         };
@@ -118,11 +119,27 @@ public abstract class AbstractIntegrationTest {
         return new TenantFixture(body(r).at("/data/id").asText(), admin, login(admin, "password123"));
     }
 
-    protected String newUser(String adminToken, String username, String role) throws Exception {
-        MvcResult r = call("POST", "/api/v1/users", adminToken, Map.of("username", username, "password", "password123", "role", role));
+    protected Map<String, Object> employeeBody(String username, String role) {
+        Map<String, Object> m = new java.util.HashMap<>();
+        m.put("username", username);
+        m.put("password", "password123");
+        m.put("role", role);
+        m.put("code", unique("E").toUpperCase());
+        m.put("fullName", "Nama " + username);
+        m.put("phone", "0812");
+        m.put("joinDate", "2026-01-15");
+        return m;
+    }
+
+    protected JsonNode newEmployee(String adminToken, String username, String role) throws Exception {
+        MvcResult r = call("POST", "/api/v1/employees", adminToken, employeeBody(username, role));
         if (r.getResponse().getStatus() != 201) {
-            throw new IllegalStateException("user create failed " + r.getResponse().getContentAsString());
+            throw new IllegalStateException("employee create failed " + r.getResponse().getContentAsString());
         }
-        return body(r).at("/data/id").asText();
+        return body(r).get("data");
+    }
+
+    protected String newUser(String adminToken, String username, String role) throws Exception {
+        return newEmployee(adminToken, username, role).get("userId").asText();
     }
 }

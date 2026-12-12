@@ -4,14 +4,14 @@ import com.iqmalr.iqmalrhris.constant.Constant;
 import com.iqmalr.iqmalrhris.constant.UserRole;
 import com.iqmalr.iqmalrhris.entity.UserAccount;
 import com.iqmalr.iqmalrhris.model.request.ChangePasswordRequest;
-import com.iqmalr.iqmalrhris.model.request.CreateUserRequest;
 import com.iqmalr.iqmalrhris.model.response.UserResponse;
+import com.iqmalr.iqmalrhris.repository.EmployeeRepository;
+import com.iqmalr.iqmalrhris.repository.TeamRepository;
 import com.iqmalr.iqmalrhris.repository.UserAccountRepository;
 import com.iqmalr.iqmalrhris.service.CurrentUser;
 import com.iqmalr.iqmalrhris.service.TokenBlacklistService;
 import com.iqmalr.iqmalrhris.service.UserService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -28,28 +28,9 @@ public class UserServiceImpl implements UserService {
     private final UserAccountRepository userAccountRepository;
     private final PasswordEncoder passwordEncoder;
     private final CurrentUser currentUser;
+    private final EmployeeRepository employeeRepository;
+    private final TeamRepository teamRepository;
     private final TokenBlacklistService tokenBlacklistService;
-
-    @Override
-    @Transactional
-    public UserResponse create(CreateUserRequest request) {
-        if (request.role() == UserRole.ROLE_SUPER_ADMIN) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, Constant.ROLE_NOT_ALLOWED);
-        }
-        UserAccount user = UserAccount.builder()
-                .tenant(currentUser.get().getTenant())
-                .username(request.username())
-                .password(passwordEncoder.encode(request.password()))
-                .role(request.role())
-                .build();
-        try {
-            userAccountRepository.saveAndFlush(user);
-        } catch (DataIntegrityViolationException e) {
-
-            throw new ResponseStatusException(HttpStatus.CONFLICT, Constant.USERNAME_DUPLICATE);
-        }
-        return UserResponse.from(user);
-    }
 
     @Override
     @Transactional(readOnly = true)
@@ -69,6 +50,12 @@ public class UserServiceImpl implements UserService {
                 && userAccountRepository.countByTenantIdAndRole(actor.getTenant().getId(), UserRole.ROLE_ADMIN) <= 1) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, Constant.CANNOT_DEACTIVATE_LAST_ADMIN);
         }
+        employeeRepository.findByUserId(target.getId()).ifPresent(employee -> {
+            if (teamRepository.existsByManagerId(employee.getId())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, Constant.MANAGER_HAS_TEAM);
+            }
+            employeeRepository.delete(employee);
+        });
         userAccountRepository.delete(target);
         tokenBlacklistService.revokeUser(target.getUsername());
     }

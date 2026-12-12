@@ -51,14 +51,16 @@ class TenantIntegrationTest extends AbstractIntegrationTest {
         String salesId = newUser(t.adminToken(), salesName, "ROLE_SALES");
         String sales = login(salesName, "password123");
 
-        assertEquals(403, status("POST", "/api/v1/users", sales, Map.of("username", unique("x"), "password", "password123", "role", "ROLE_SALES")));
+        assertEquals(403, status("POST", "/api/v1/employees", sales, employeeBody(unique("x"), "ROLE_SALES")));
         assertEquals(403, status("GET", "/api/v1/users", sales, null));
-        assertEquals(400, status("POST", "/api/v1/users", t.adminToken(), Map.of("username", unique("x"), "password", "password123", "role", "ROLE_SUPER_ADMIN")));
-        assertEquals(409, status("POST", "/api/v1/users", t.adminToken(), Map.of("username", salesName, "password", "password123", "role", "ROLE_SALES")));
-        assertEquals(400, status("POST", "/api/v1/users", t.adminToken(), Map.of("username", unique("x"), "password", "short", "role", "ROLE_SALES")));
+        assertEquals(400, status("POST", "/api/v1/employees", t.adminToken(), employeeBody(unique("x"), "ROLE_SUPER_ADMIN")));
+        assertEquals(409, status("POST", "/api/v1/employees", t.adminToken(), employeeBody(salesName, "ROLE_SALES")));
+        Map<String, Object> shortPw = employeeBody(unique("x"), "ROLE_SALES");
+        shortPw.put("password", "short");
+        assertEquals(400, status("POST", "/api/v1/employees", t.adminToken(), shortPw));
 
         TenantFixture other = newTenant();
-        assertEquals(409, status("POST", "/api/v1/users", other.adminToken(), Map.of("username", salesName, "password", "password123", "role", "ROLE_SALES")));
+        assertEquals(409, status("POST", "/api/v1/employees", other.adminToken(), employeeBody(salesName, "ROLE_SALES")));
 
         MvcResult me = call("GET", "/api/v1/users?size=100", t.adminToken(), null);
         String adminId = null;

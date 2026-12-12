@@ -3,7 +3,6 @@ package com.iqmalr.iqmalrhris.controller;
 import com.iqmalr.iqmalrhris.constant.ApiBash;
 import com.iqmalr.iqmalrhris.constant.Roles;
 import com.iqmalr.iqmalrhris.model.request.ChangePasswordRequest;
-import com.iqmalr.iqmalrhris.model.request.CreateUserRequest;
 import com.iqmalr.iqmalrhris.model.response.CommonResponse;
 import com.iqmalr.iqmalrhris.model.response.UserResponse;
 import com.iqmalr.iqmalrhris.service.UserService;
@@ -24,12 +23,6 @@ import java.util.UUID;
 @RequestMapping(ApiBash.USERS)
 public class UserController {
     private final UserService userService;
-
-    @PreAuthorize(Roles.TENANT_ADMIN)
-    @PostMapping
-    public ResponseEntity<CommonResponse<UserResponse>> create(@Valid @RequestBody CreateUserRequest request) {
-        return CommonResponse.of(HttpStatus.CREATED, ApiBash.SUCCESS_CREATE, userService.create(request));
-    }
 
     @PreAuthorize(Roles.TENANT_ADMIN)
     @GetMapping
