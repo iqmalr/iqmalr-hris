@@ -28,7 +28,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public abstract class AbstractIntegrationTest {
 
-    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:17");
+    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>(org.testcontainers.utility.DockerImageName.parse("postgis/postgis:17-3.5").asCompatibleSubstituteFor("postgres"));
     static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7").withExposedPorts(6379);
 
     static {
@@ -65,6 +65,7 @@ public abstract class AbstractIntegrationTest {
         MockHttpServletRequestBuilder b = switch (method) {
             case "POST" -> post(path);
             case "PUT" -> put(path);
+            case "DELETE" -> delete(path);
             case "PATCH" -> patch(path);
             default -> get(path);
         };

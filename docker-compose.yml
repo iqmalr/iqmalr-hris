@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:17
+    image: postgis/postgis:17-3.5
     environment:
       POSTGRES_DB: iqmalr_hris_db
       POSTGRES_USER: ${DATABASE_USERNAME:?set DATABASE_USERNAME in .env}

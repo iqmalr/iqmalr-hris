@@ -4,6 +4,9 @@ public class Constant {
     public static final String EMPLOYEE_DUPLICATE="Username or employee code already used";
     public static final String TEAM_DUPLICATE="Team name already used";
     public static final String EMPLOYEE_NOT_FOUND="Employee not found";
+    public static final String LOCATION_NOT_FOUND="Location not found";
+    public static final String OFFICE_ADMIN_ONLY="Only an admin can manage office locations";
+    public static final int DEFAULT_RADIUS_METERS=100;
     public static final String TEAM_NOT_FOUND="Team not found";
     public static final String TEAM_ONLY_FOR_SALES="Only sales can belong to a team";
     public static final String NOT_A_MANAGER="Team manager must be an employee with the manager role";

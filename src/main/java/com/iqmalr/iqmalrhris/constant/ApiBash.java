@@ -9,6 +9,7 @@ public class ApiBash {
     public static final String SUCCESS_CREATE="Created successfully";
     public static final String SUCCESS_GET="Success";
     public static final String SUCCESS_UPDATE="Updated successfully";
+    public static final String SUCCESS_DELETE="Deleted successfully";
     public static final String SUCCESS_DEACTIVATE="User deactivated";
     public static final String SUCCESS_PASSWORD="Password changed";
 
@@ -23,6 +24,7 @@ public class ApiBash {
     public static final String TENANTS="/api/v1/tenants";
     public static final String EMPLOYEES="/api/v1/employees";
     public static final String TEAMS="/api/v1/teams";
+    public static final String LOCATIONS="/api/v1/locations";
     public static final String ME="/me";
     public static final String BY_ID="/{id}";
 
