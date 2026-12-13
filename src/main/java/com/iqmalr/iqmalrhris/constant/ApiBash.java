@@ -38,6 +38,13 @@ public class ApiBash {
     public static final String TRACK_ROUTE="/route";
     public static final String ANOMALIES="/api/v1/anomalies";
     public static final String TARGETS="/api/v1/targets";
+    public static final String LEAVE_TYPES="/api/v1/leave-types";
+    public static final String LEAVES="/api/v1/leaves";
+    public static final String LEAVE_BALANCE="/balance";
+    public static final String LEAVE_APPROVE="/{id}/approve";
+    public static final String LEAVE_REJECT="/{id}/reject";
+    public static final String LEAVE_CANCEL="/{id}/cancel";
+    public static final String WORK_DAYS="/me/work-days";
     public static final String CHECK_IN="/check-in";
     public static final String CHECK_OUT="/check-out";
     public static final String ME="/me";

@@ -28,7 +28,8 @@ public class ReportServiceImpl implements ReportService {
             SELECT e.id, e.code, e.full_name,
                    COALESCE(a.days_present, 0), COALESCE(a.worked_minutes, 0),
                    COALESCE(v.total, 0), COALESCE(v.completed, 0), COALESCE(v.cancelled, 0), COALESCE(v.open, 0),
-                   g.target, CAST(ROUND(COALESCE(v.completed, 0) * 100.0 / g.target) AS integer)
+                   g.target, CAST(ROUND(COALESCE(v.completed, 0) * 100.0 / g.target) AS integer),
+                   COALESCE(l.leave_days, 0)
             FROM m_employee e
             LEFT JOIN (
                 SELECT employee_id,
@@ -51,6 +52,13 @@ public class ReportServiceImpl implements ReportService {
                 FROM t_target
                 WHERE tenant_id = :tenantId AND month >= :monthFrom AND month <= :monthTo
                 GROUP BY employee_id) g ON g.employee_id = e.id
+            LEFT JOIN (
+                SELECT r.employee_id, COUNT(*) AS leave_days
+                FROM t_leave_request r
+                CROSS JOIN LATERAL generate_series(GREATEST(r.start_date, :from), LEAST(r.end_date, :to), interval '1 day') AS d
+                WHERE r.tenant_id = :tenantId AND r.status = 'APPROVED' AND r.start_date <= :to AND r.end_date >= :from
+                  AND POSITION(CAST(CAST(EXTRACT(ISODOW FROM d) AS integer) AS text) IN :workDays) > 0
+                GROUP BY r.employee_id) l ON l.employee_id = e.id
             WHERE e.tenant_id = :tenantId AND e.deleted_at IS NULL
             """;
 
@@ -80,6 +88,7 @@ public class ReportServiceImpl implements ReportService {
                 .addValue("from", java.sql.Date.valueOf(start))
                 .addValue("to", java.sql.Date.valueOf(end))
                 .addValue("monthFrom", java.sql.Date.valueOf(start.withDayOfMonth(1)))
+                .addValue("workDays", actor.getTenant().getWorkDays())
                 .addValue("monthTo", java.sql.Date.valueOf(end.withDayOfMonth(1)));
         String sql = SQL;
         if (visible != null) {
@@ -89,6 +98,6 @@ public class ReportServiceImpl implements ReportService {
         return jdbc.query(sql + " ORDER BY e.full_name, e.code", params, (rs, i) -> new ReportRowResponse(
                 rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3),
                 rs.getLong(4), rs.getLong(5), rs.getLong(6), rs.getLong(7), rs.getLong(8), rs.getLong(9),
-                rs.getObject(10, Long.class), rs.getObject(11, Integer.class)));
+                rs.getObject(10, Long.class), rs.getObject(11, Integer.class), rs.getLong(12)));
     }
 }

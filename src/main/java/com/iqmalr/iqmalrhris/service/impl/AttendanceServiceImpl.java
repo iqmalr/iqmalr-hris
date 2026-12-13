@@ -1,12 +1,14 @@
 package com.iqmalr.iqmalrhris.service.impl;
 
 import com.iqmalr.iqmalrhris.constant.Constant;
+import com.iqmalr.iqmalrhris.constant.LeaveStatus;
 import com.iqmalr.iqmalrhris.entity.Attendance;
 import com.iqmalr.iqmalrhris.entity.Employee;
 import com.iqmalr.iqmalrhris.entity.UserAccount;
 import com.iqmalr.iqmalrhris.model.request.AttendancePointRequest;
 import com.iqmalr.iqmalrhris.model.response.AttendanceResponse;
 import com.iqmalr.iqmalrhris.repository.AttendanceRepository;
+import com.iqmalr.iqmalrhris.repository.LeaveRequestRepository;
 import com.iqmalr.iqmalrhris.repository.EmployeeRepository;
 import com.iqmalr.iqmalrhris.repository.LocationRepository;
 import com.iqmalr.iqmalrhris.service.AttendanceService;
@@ -31,6 +33,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class AttendanceServiceImpl implements AttendanceService {
     private final AttendanceRepository attendanceRepository;
+    private final LeaveRequestRepository leaveRequestRepository;
     private final EmployeeRepository employeeRepository;
     private final LocationRepository locationRepository;
     private final EmployeeScope employeeScope;
@@ -42,6 +45,10 @@ public class AttendanceServiceImpl implements AttendanceService {
     public AttendanceResponse checkIn(AttendancePointRequest request) {
         UserAccount actor = currentUser.get();
         Employee employee = profileOf(actor);
+        LocalDate today = LocalDate.now(clock);
+        if (leaveRequestRepository.existsOverlap(employee.getId(), List.of(LeaveStatus.APPROVED), today, today)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, Constant.ON_APPROVED_LEAVE);
+        }
         requireAccurate(request);
         UUID office = locationRepository.findOfficeWithin(employee.getTenantId(), request.latitude(), request.longitude())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, Constant.OUTSIDE_GEOFENCE));

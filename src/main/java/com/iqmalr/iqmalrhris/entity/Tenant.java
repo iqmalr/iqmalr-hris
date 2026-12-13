@@ -1,5 +1,6 @@
 package com.iqmalr.iqmalrhris.entity;
 
+import com.iqmalr.iqmalrhris.constant.Constant;
 import com.iqmalr.iqmalrhris.constant.DbBash;
 import jakarta.persistence.*;
 import lombok.*;
@@ -24,6 +25,9 @@ public class Tenant {
     private String code;
     @Column(nullable = false, length = 100)
     private String name;
+    @Builder.Default
+    @Column(nullable = false, length = 7)
+    private String workDays = Constant.DEFAULT_WORK_DAYS;
     @CreationTimestamp
     private LocalDateTime createdAt;
     @UpdateTimestamp
