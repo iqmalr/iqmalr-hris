@@ -15,6 +15,7 @@ import com.iqmalr.iqmalrhris.service.CurrentUser;
 import com.iqmalr.iqmalrhris.service.EmployeeScope;
 import com.iqmalr.iqmalrhris.service.TrackingService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -28,7 +29,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -37,6 +40,17 @@ public class TrackingServiceImpl implements TrackingService {
     private static final String INSERT = "INSERT INTO t_track_point (id, tenant_id, employee_id, attendance_id, point_id, recorded_at, latitude, longitude, accuracy_meters, created_at) "
             + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (employee_id, point_id) DO NOTHING";
 
+    private static final String INSERT_MOCK = "INSERT INTO t_anomaly (id, tenant_id, employee_id, track_point_id, type, recorded_at, created_at) "
+            + "VALUES (?, ?, ?, ?, 'MOCK_LOCATION', ?, ?)";
+    private static final String INSERT_JUMPS = "INSERT INTO t_anomaly (id, tenant_id, employee_id, track_point_id, type, recorded_at, speed_kmh, created_at) "
+            + "SELECT gen_random_uuid(), tenant_id, employee_id, id, 'JUMP', recorded_at, meters / NULLIF(secs, 0) * 3.6, ? FROM ("
+            + "SELECT id, tenant_id, employee_id, recorded_at, accuracy_meters + LAG(accuracy_meters) OVER w AS slack, "
+            + "EXTRACT(EPOCH FROM recorded_at - LAG(recorded_at) OVER w) AS secs, "
+            + "ST_Distance(CAST(ST_SetSRID(ST_MakePoint(longitude, latitude), 4326) AS geography), "
+            + "CAST(ST_SetSRID(ST_MakePoint(LAG(longitude) OVER w, LAG(latitude) OVER w), 4326) AS geography)) AS meters "
+            + "FROM t_track_point WHERE tenant_id = ? AND attendance_id = ? WINDOW w AS (ORDER BY recorded_at, id)) p "
+            + "WHERE meters > slack AND meters / NULLIF(secs, 0) * 3.6 > ? ON CONFLICT (track_point_id, type) DO NOTHING";
+
     private final JdbcTemplate jdbc;
     private final TrackPointRepository trackPointRepository;
     private final AttendanceRepository attendanceRepository;
@@ -44,6 +58,8 @@ public class TrackingServiceImpl implements TrackingService {
     private final EmployeeScope employeeScope;
     private final CurrentUser currentUser;
     private final Clock clock;
+    @Value("${app.anomaly.jump-speed-kmh}")
+    private double jumpSpeedKmh;
 
     @Override
     @Transactional
@@ -67,6 +83,7 @@ public class TrackingServiceImpl implements TrackingService {
 
         int accepted = 0;
         int duplicate = 0;
+        Set<UUID> touched = new HashSet<>();
         for (TrackPointRequest p : plausible) {
             LocalDateTime at = local(p, zone);
             Attendance session = sessions.stream()
@@ -76,13 +93,21 @@ public class TrackingServiceImpl implements TrackingService {
                 rejected++;
                 continue;
             }
-            int inserted = jdbc.update(INSERT, UUID.randomUUID(), self.getTenantId(), self.getId(), session.getId(), p.pointId(),
+            UUID id = UUID.randomUUID();
+            int inserted = jdbc.update(INSERT, id, self.getTenantId(), self.getId(), session.getId(), p.pointId(),
                     at, p.latitude(), p.longitude(), p.accuracyMeters(), now);
             if (inserted == 1) {
                 accepted++;
+                touched.add(session.getId());
+                if (Boolean.TRUE.equals(p.mock())) {
+                    jdbc.update(INSERT_MOCK, UUID.randomUUID(), self.getTenantId(), self.getId(), id, at, now);
+                }
             } else {
                 duplicate++;
             }
+        }
+        for (UUID sessionId : touched) {
+            jdbc.update(INSERT_JUMPS, now, self.getTenantId(), sessionId, jumpSpeedKmh);
         }
         return new TrackBatchResponse(accepted, duplicate, rejected);
     }

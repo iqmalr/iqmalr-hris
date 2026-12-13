@@ -4,4 +4,6 @@ public interface MaintenanceService {
     int closeStaleSessions();
 
     int purgeOldTrackPoints();
+
+    int detectAccuracyAnomalies();
 }

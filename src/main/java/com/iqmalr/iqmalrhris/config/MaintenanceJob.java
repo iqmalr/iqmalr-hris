@@ -16,8 +16,9 @@ public class MaintenanceJob {
     public void run() {
         int closed = maintenanceService.closeStaleSessions();
         int purged = maintenanceService.purgeOldTrackPoints();
-        if (closed > 0 || purged > 0) {
-            log.info("maintenance closedSessions={} purgedTrackPoints={}", closed, purged);
+        int anomalies = maintenanceService.detectAccuracyAnomalies();
+        if (closed > 0 || purged > 0 || anomalies > 0) {
+            log.info("maintenance closedSessions={} purgedTrackPoints={} accuracyAnomalies={}", closed, purged, anomalies);
         }
     }
 }

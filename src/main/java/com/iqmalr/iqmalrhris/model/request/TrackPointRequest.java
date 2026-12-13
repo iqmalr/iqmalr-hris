@@ -12,5 +12,6 @@ public record TrackPointRequest(
         @NotNull OffsetDateTime recordedAt,
         @NotNull @DecimalMin("-90") @DecimalMax("90") Double latitude,
         @NotNull @DecimalMin("-180") @DecimalMax("180") Double longitude,
-        @NotNull @DecimalMin("0") Double accuracyMeters) {
+        @NotNull @DecimalMin("0") Double accuracyMeters,
+        Boolean mock) {
 }

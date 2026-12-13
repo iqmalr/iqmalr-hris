@@ -25,6 +25,7 @@ public class Constant {
     public static final String REPORT_RANGE_INVALID="Report range must be ascending and at most 366 days";
     public static final int TRACK_FUTURE_SKEW_MINUTES=5;
     public static final int LATEST_WINDOW_HOURS=24;
+    public static final int ANOMALY_SCAN_HOURS=24;
     public static final String NOT_CHECKED_IN="You are not checked in";
     public static final String TEAM_NOT_FOUND="Team not found";
     public static final String TEAM_ONLY_FOR_SALES="Only sales can belong to a team";
