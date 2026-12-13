@@ -30,6 +30,10 @@ public class ApiBash {
     public static final String VISIT_CHECK_IN="/{id}/check-in";
     public static final String VISIT_COMPLETE="/{id}/complete";
     public static final String VISIT_CANCEL="/{id}/cancel";
+    public static final String TRACKING="/api/v1/tracking";
+    public static final String TRACK_POINTS="/points";
+    public static final String TRACK_LATEST="/latest";
+    public static final String TRACK_ROUTE="/route";
     public static final String CHECK_IN="/check-in";
     public static final String CHECK_OUT="/check-out";
     public static final String ME="/me";

@@ -21,6 +21,8 @@ public class Constant {
     public static final String NO_OPEN_ATTENDANCE="Check in to attendance before visiting";
     public static final String VISIT_IN_PROGRESS_EXISTS="You already have a visit in progress";
     public static final String OUTSIDE_VISIT_RADIUS="You are not within the radius of the client";
+    public static final int TRACK_FUTURE_SKEW_MINUTES=5;
+    public static final int LATEST_WINDOW_HOURS=24;
     public static final String NOT_CHECKED_IN="You are not checked in";
     public static final String TEAM_NOT_FOUND="Team not found";
     public static final String TEAM_ONLY_FOR_SALES="Only sales can belong to a team";
