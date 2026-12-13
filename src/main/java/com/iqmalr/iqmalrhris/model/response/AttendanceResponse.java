@@ -11,11 +11,11 @@ import java.util.UUID;
 public record AttendanceResponse(
         UUID id, UUID employeeId,
         OffsetDateTime checkInAt, double checkInLatitude, double checkInLongitude, double checkInAccuracyMeters, UUID checkInLocationId,
-        OffsetDateTime checkOutAt, Double checkOutLatitude, Double checkOutLongitude, Double checkOutAccuracyMeters, Boolean checkOutInOffice) {
+        OffsetDateTime checkOutAt, Double checkOutLatitude, Double checkOutLongitude, Double checkOutAccuracyMeters, Boolean checkOutInOffice, boolean autoClosed) {
     public static AttendanceResponse from(Attendance a) {
         return new AttendanceResponse(a.getId(), a.getEmployeeId(),
                 zoned(a.getCheckInAt()), a.getCheckInLatitude(), a.getCheckInLongitude(), a.getCheckInAccuracyMeters(), a.getCheckInLocationId(),
-                zoned(a.getCheckOutAt()), a.getCheckOutLatitude(), a.getCheckOutLongitude(), a.getCheckOutAccuracyMeters(), a.getCheckOutInOffice());
+                zoned(a.getCheckOutAt()), a.getCheckOutLatitude(), a.getCheckOutLongitude(), a.getCheckOutAccuracyMeters(), a.getCheckOutInOffice(), a.isAutoClosed());
     }
 
     static OffsetDateTime zoned(LocalDateTime t) {

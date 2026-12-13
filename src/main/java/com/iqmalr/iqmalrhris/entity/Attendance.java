@@ -39,6 +39,8 @@ public class Attendance {
     private Double checkOutLongitude;
     private Double checkOutAccuracyMeters;
     private Boolean checkOutInOffice;
+    @Column(nullable = false)
+    private boolean autoClosed;
     @CreationTimestamp
     private LocalDateTime createdAt;
     @UpdateTimestamp
